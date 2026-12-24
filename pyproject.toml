@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "xiangqi-cl"
+dynamic = ["version"]
+description = "终端里的中国象棋 —— pandas 风格棋盘，支持局域网双人联机（一个 ip:port 一个房间）"
+readme = "README.md"
+requires-python = ">=3.7"
+keywords = [
+    "xiangqi",
+    "chinese-chess",
+    "象棋",
+    "中国象棋",
+    "cli",
+    "game",
+    "terminal",
+    "tui",
+    "multiplayer",
+    "lan",
+    "pandas",
+]
+classifiers = [
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Games/Entertainment :: Board Games",
+]
+dependencies = []
+
+[project.scripts]
+xiangqi-cl = "xq.cli:main"
+xiangqi = "xq.cli:main"
+
+[tool.setuptools]
+packages = ["xq", "xq.net"]
+
+[tool.setuptools.dynamic]
+version = {attr = "xq.__version__"}
