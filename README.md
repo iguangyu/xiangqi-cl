@@ -1,7 +1,7 @@
 # xiangqi-cl
 
-终端里的中国象棋。零依赖，只用 Python 标准库，`pip install` 一行装好就能下。
-默认是 Python 控制台风格（`>>>` 提示符 + pandas 风格的棋盘），带 ANSI 颜色。
+终端里的中国象棋。零依赖，只用 Python 标准库，`pip install` 一行装好就能下。  
+默认是 Python 控制台风格（`>>>` 提示符 + pandas 风格的棋盘），带 ANSI 颜色。  
 支持**局域网双人联机**（一个 `ip:port` 就是一个房间）。
 
 ```bash
@@ -16,22 +16,30 @@ xiangqi-cl --join 192.168.1.10:8080       # 连进朋友的房间
 >>> import xq
 >>> g = xq.Game()
 >>> g.df
- 9    r  n  b  a  k  a  b  n  r
+ 9    c  m  x  s  k  s  x  m  c
  8    .  .  .  .  .  .  .  .  .
- 7    .  c  .  .  .  .  .  c  .
- 6    p  .  p  .  p  .  p  .  p
+ 7    .  p  .  .  .  .  .  p  .
+ 6    b  .  b  .  b  .  b  .  b
  5    .  .  .  .  .  .  .  .  .
  4    .  .  .  .  .  .  .  .  .
- 3    P  .  P  .  P  .  P  .  P
- 2    .  C  .  .  .  .  .  C  .
+ 3    B  .  B  .  B  .  B  .  B
+ 2    .  P  .  .  .  .  .  P  .
  1    .  .  .  .  .  .  .  .  .
- 0    R  N  B  A  K  A  B  N  R
+ 0    C  M  X  S  K  S  X  M  C
       a  b  c  d  e  f  g  h  i
 >>>
 ```
 
-棋盘朝向跟着执棋方走：**红方看到红在下、黑在上；黑方看到黑在下、红在上**
+棋盘朝向跟着执棋方走：**红方看到红在下、黑在上；黑方看到黑在下、红在上**  
 （相当于棋盘整体旋转 180°，坐标标签跟着转）。横轴 `a`–`i` 始终显示在棋盘**下方**。
+
+棋子字母用拼音首字母，大写红方、小写黑方：
+
+| 棋子 | 帅/将     | 仕/士     | 相/象     | 马       | 车       | 炮       | 兵/卒     |
+| -- | ------- | ------- | ------- | ------- | ------- | ------- | ------- |
+| 字母 | `K`/`k` | `S`/`s` | `X`/`x` | `M`/`m` | `C`/`c` | `P`/`p` | `B`/`b` |
+
+（帅/将用 `K`/`k`，避免和仕/士的 `S`/`s` 冲突。）
 
 ## 安装
 
@@ -52,25 +60,25 @@ python -m xq                  # 等价于 xiangqi-cl
 
 ## 用法
 
-| 命令 | 说明 |
-| --- | --- |
-| `xiangqi-cl` | 你执红，电脑执黑，搜索深度 4 |
-| `xiangqi-cl --depth 5` | 电脑更强，也更慢（约 2 秒一步） |
-| `xiangqi-cl --black` | 你执黑，电脑先走 |
-| `xiangqi-cl --ascii` | 棋子用 `RNBAKABNR` 字母，老终端或编码不对时用 |
-| `xiangqi-cl --fen "<FEN>"` | 从指定局面开始 |
-| `xiangqi-cl --no-color` | 关掉颜色 |
-| `xiangqi-cl --skin python` | Python 控制台风格（默认） |
-| `xiangqi-cl --skin term` | 原生棋盘 |
-| `xiangqi-cl --color` | 强制彩色输出（管道里也带颜色） |
-| `xiangqi-cl --skins` | 列出所有皮肤 |
-| `xiangqi-cl --serve --port 8080` | 开一个联机房间（一个端口一个房间） |
-| `xiangqi-cl --serve --ports 10000-12000` | 一次开一片房间，每个端口一个 |
-| `xiangqi-cl --join <IP>:<PORT>` | 加入联机房间 |
-| `xiangqi-cl --name <昵称>` | 联机昵称（不填会问） |
-| `xiangqi-cl -v` | 显示版本 |
+| 命令                                       | 说明                            |
+| ---------------------------------------- | ----------------------------- |
+| `xiangqi-cl`                             | 你执红，电脑执黑，搜索深度 4               |
+| `xiangqi-cl --depth 5`                   | 电脑更强，也更慢（约 2 秒一步）             |
+| `xiangqi-cl --black`                     | 你执黑，电脑先走                      |
+| `xiangqi-cl --ascii`                     | 棋子用 `CMXSKSXMC` 字母，老终端或编码不对时用 |
+| `xiangqi-cl --fen "<FEN>"`               | 从指定局面开始                       |
+| `xiangqi-cl --no-color`                  | 关掉颜色                          |
+| `xiangqi-cl --skin python`               | Python 控制台风格（默认）              |
+| `xiangqi-cl --skin term`                 | 原生棋盘                          |
+| `xiangqi-cl --color`                     | 强制彩色输出（管道里也带颜色）               |
+| `xiangqi-cl --skins`                     | 列出所有皮肤                        |
+| `xiangqi-cl --serve --port 8080`         | 开一个联机房间（一个端口一个房间）             |
+| `xiangqi-cl --serve --ports 10000-12000` | 一次开一片房间，每个端口一个                |
+| `xiangqi-cl --join <IP>:<PORT>`          | 加入联机房间                        |
+| `xiangqi-cl --name <昵称>`                 | 联机昵称（不填会问）                    |
+| `xiangqi-cl -v`                          | 显示版本                          |
 
-需要 Python 3.7+（用到了 `sys.stdout.reconfigure`）。仓库里的 `python main.py`
+需要 Python 3.7+（用到了 `sys.stdout.reconfigure`）。仓库里的 `python main.py`  
 支持完全相同的参数。
 
 ## 联机双人对战
@@ -87,7 +95,7 @@ xiangqi-cl --serve --ports 10000-12000
 ```
 
 - 先入座的是**红方**（先走），第二个是**黑方**；**两人到齐自动开局**
-- **各自看到自己一方在下**：红方视角红在下，黑方视角黑在下（棋盘旋转 180°，
+- **各自看到自己一方在下**：红方视角红在下，黑方视角黑在下（棋盘旋转 180°，  
   横轴标签跟着转，比如黑方看到的横轴是 `i  h  g  f  e  d  c  b  a`）
 - 人不够会一直等着：敲 `s` 让电脑补位先开局，`q` 退出
 - 人满了或者正在游戏中会直接告诉你（`full`），换个端口再试即可
@@ -97,10 +105,10 @@ xiangqi-cl --serve --ports 10000-12000
 - 走子由服务端校验，轮到谁、棋盘长什么样，两边看到的完全一致
 - 联机里不能悔棋 / 重开（`u` / `n` 会提示）；`resign` 认输
 
-换皮肤、`reveal`、`redraw`、`df` / `hist` / `pieces` 这类查看命令、`h` 提示
+换皮肤、`reveal`、`redraw`、`df` / `hist` / `pieces` 这类查看命令、`h` 提示  
 都是纯本地的，**任何时刻都能用**，不用等你的回合。
 
-服务端启动时会打印本机局域网 IP 和可直接复制的 `--join` 命令。
+服务端启动时会打印本机局域网 IP 和可直接复制的 `--join` 命令。  
 Windows 首次开房防火墙可能弹窗，允许「专用网络」即可。
 
 ## 发布到 PyPI
@@ -121,7 +129,7 @@ xiangqi-cl --version
 twine upload dist/*            # 用户名填 __token__，密码填 pypi-... 的 token
 ```
 
-之后任何人 `pip install xiangqi-cl` 就能用。发新版时改 `xq/__init__.py` 里的
+之后任何人 `pip install xiangqi-cl` 就能用。发新版时改 `xq/__init__.py` 里的  
 `__version__`（`pyproject.toml` 会动态读取它），重新 `python -m build` 再上传。
 
 ## 怎么走子
@@ -134,28 +142,50 @@ mv h2 e2          带个 mv，像在敲 shell
 炮二平五           中文记谱
 ```
 
-也可以分两步：先敲 `h2` 选中，棋盘上会打出可走点，再敲目标格（联机同样支持）。
+也可以分两步：先敲 `h2` 选中，棋盘上会**高亮选中的棋子**并用 `*` 打出可走点  
+（吃子格变绿），再敲目标格；再敲一次同一个格子取消选中。联机同样支持。
 
-| 命令 | 说明 |
-| --- | --- |
-| `h` | 让电脑给个建议（联机仅轮到你时） |
-| `u` | 悔棋，退回到你走之前（仅单机） |
-| `n` | 重开（仅单机） |
-| `f` | 打印当前 FEN |
-| `resign` | 认输（仅联机） |
-| `?` | 帮助 |
-| `q` | 退出 |
+走错棋、选到空格或对方棋子、乱敲记谱，都会用 **Python traceback 风格的英文报错**  
+（pandas 控制台那种），程序不会退出：
+
+```
+>>> e2e5
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+ValueError: illegal move: e2e5
+>>> a5
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+ValueError: no piece at a5
+>>> e2
+>>> g.df
+ 2    .  P  *  *  P  *  *  *  *
+ 1    .  .  .  .  *  .  .  .  .
+# selected e2, 8 legal moves
+```
+
+除了 `q` / `quit` / `exit`，任何输入（包括乱输）都不会让程序报错退出。
+
+| 命令       | 说明               |
+| -------- | ---------------- |
+| `h`      | 让电脑给个建议（联机仅轮到你时） |
+| `u`      | 悔棋，退回到你走之前（仅单机）  |
+| `n`      | 重开（仅单机）          |
+| `f`      | 打印当前 FEN         |
+| `resign` | 认输（仅联机）          |
+| `?`      | 帮助               |
+| `q`      | 退出               |
 
 ## 坐标
 
 坐标始终是 ICCS：`a0` 是红方左下角，`i9` 是黑方右上角。
 
 - 文件 `a`–`i`、行 `0`–`9` 都按红方视角定义，输入坐标时不用关心自己执哪方
-- 显示时按你的视角旋转：红方看到行 `9` 在上、横轴 `a`–`i`；黑方看到行 `0` 在上、
+- 显示时按你的视角旋转：红方看到行 `9` 在上、横轴 `a`–`i`；黑方看到行 `0` 在上、  
   横轴 `i`–`a`（坐标标签和实际位置一一对应）
 - 行 `0`–`9` 从红方底线数起
 
-所以红帅开局在 `e0`，黑将在 `e9`，红炮在 `b2` / `h2`。单机 `--black` 时你执黑，
+所以红帅开局在 `e0`，黑将在 `e9`，红炮在 `b2` / `h2`。单机 `--black` 时你执黑，  
 棋盘同样会翻成黑在下。
 
 中文记谱的列号按各自视角数：红方从右往左 `一`–`九`，黑方从右往左 `1`–`9`。同一个位置，红黑两方的列号加起来正好是 10。
@@ -163,16 +193,16 @@ mv h2 e2          带个 mv，像在敲 shell
 黑方视角的棋盘（`bottom=BLACK`）长这样：
 
 ```
- 0    R  N  B  A  K  A  B  N  R
+ 0    C  M  X  S  K  S  X  M  C
  1    .  .  .  .  .  .  .  .  .
- 2    .  C  .  .  .  .  .  C  .
- 3    P  .  P  .  P  .  P  .  P
+ 2    .  P  .  .  .  .  .  P  .
+ 3    B  .  B  .  B  .  B  .  B
  4    .  .  .  .  .  .  .  .  .
  5    .  .  .  .  .  .  .  .  .
- 6    p  .  p  .  p  .  p  .  p
- 7    .  c  .  .  .  .  .  c  .
+ 6    b  .  b  .  b  .  b  .  b
+ 7    .  p  .  .  .  .  .  p  .
  8    .  .  .  .  .  .  .  .  .
- 9    r  n  b  a  k  a  b  n  r
+ 9    c  m  x  s  k  s  x  m  c
       i  h  g  f  e  d  c  b  a
 ```
 
@@ -184,16 +214,16 @@ mv h2 e2          带个 mv，像在敲 shell
 >>> import xq
 >>> g = xq.Game()
 >>> g.df
- 9    r  n  b  a  k  a  b  n  r
+ 9    c  m  x  s  k  s  x  m  c
  8    .  .  .  .  .  .  .  .  .
- 7    .  c  .  .  .  .  .  c  .
- 6    p  .  p  .  p  .  p  .  p
+ 7    .  p  .  .  .  .  .  p  .
+ 6    b  .  b  .  b  .  b  .  b
  5    .  .  .  .  .  .  .  .  .
  4    .  .  .  .  .  .  .  .  .
- 3    P  .  P  .  P  .  P  .  P
- 2    .  C  .  .  .  .  .  C  .
+ 3    B  .  B  .  B  .  B  .  B
+ 2    .  P  .  .  .  .  .  P  .
  1    .  .  .  .  .  .  .  .  .
- 0    R  N  B  A  K  A  B  N  R
+ 0    C  M  X  S  K  S  X  M  C
       a  b  c  d  e  f  g  h  i
 >>> h2e2
 >>> g.move('h2e2')
@@ -206,17 +236,17 @@ Move(from_='h2', to_='e2', turn='b', ply=1, check=false)
 
 ### pandas 风格查看命令
 
-| 命令 | 说明 |
-| --- | --- |
-| `g.df` / `df` | 整盘 |
-| `g.loc[2]` / `loc 2` | 第 2 行（a–i 九个格） |
-| `g['e']` / `g.e` / `col e` | e 列 |
-| `g.loc[2,'e']` / `at 2 e` | 单格 |
-| `g.pieces()` / `pieces` | 棋子清单（32 行），可加 `'r'` / `'b'` |
-| `g.info()` / `info` | 棋盘结构（列数、dtype） |
-| `g.hist()` / `hist` | 着法历史 |
-| `g.head(5)` / `head 5` | 最近 5 步 |
-| `g.shape` / `shape` | `(10, 9)` |
+| 命令                         | 说明                          |
+| -------------------------- | --------------------------- |
+| `g.df` / `df`              | 整盘                          |
+| `g.loc[2]` / `loc 2`       | 第 2 行（a–i 九个格）              |
+| `g['e']` / `g.e` / `col e` | e 列                         |
+| `g.loc[2,'e']` / `at 2 e`  | 单格                          |
+| `g.pieces()` / `pieces`    | 棋子清单（32 行），可加 `'r'` / `'b'` |
+| `g.info()` / `info`        | 棋盘结构（列数、dtype）              |
+| `g.hist()` / `hist`        | 着法历史                        |
+| `g.head(5)` / `head 5`     | 最近 5 步                      |
+| `g.shape` / `shape`        | `(10, 9)`                   |
 
 `skin term` 切回原生棋盘，`reveal` 看一次原生棋盘，`redraw` 重画。
 
@@ -240,7 +270,7 @@ Move(from_='h2', to_='e2', turn='b', ply=1, check=false)
 
 ## 电脑对手
 
-alpha-beta 搜索，默认深度 4，开局 0.2 秒、中局通常 1 秒内一步。
+alpha-beta 搜索，默认深度 4，开局 0.2 秒、中局通常 1 秒内一步。  
 联机里的托管电脑和超时自动走子默认深度 3（服务端 `--depth` 可调）。
 
 评估只有三样：子力、兵过河加分、马炮占中。够陪练，不是引擎。想要更强的棋力，加位置价值表比加深搜索划算得多。
@@ -255,16 +285,17 @@ python tests/test_perft.py 4     # 深度 4，约 20 秒
 python tests/test_rules.py       # 规则与状态
 python tests/test_skins.py       # 伪装皮肤自洽、棋盘朝向与横轴位置
 python tests/test_net.py         # 联机：入座、走子校验、托管、认输、重开
+python tests/test_cli.py         # 交互命令回归：除 q/quit 外任何输入都不报错退出
 ```
 
 perft 是走法生成的硬指标，初始局面的标准数字：
 
-| 深度 | 节点数 |
-| --- | --- |
-| 1 | 44 |
-| 2 | 1,920 |
-| 3 | 79,666 |
-| 4 | 3,290,240 |
+| 深度 | 节点数       |
+| -- | --------- |
+| 1  | 44        |
+| 2  | 1,920     |
+| 3  | 79,666    |
+| 4  | 3,290,240 |
 
 跑不对就是走法生成有 bug，比写一百个用例都管用。
 
@@ -286,7 +317,7 @@ xq/
   skins.py         Python 控制台皮肤：DataFrame 输出、pandas 风格命令
   commands.py      输入解析（本地与联机共用）
   console.py       控制台公共工具：清屏、画一屏
-  net/
+  net/x
     proto.py       TCP 按行 JSON 协议
     server.py      房间服务端（一端口一房间、权威棋盘、托管、超时）
     client.py      联机客户端（本地命令 + 走子）
@@ -295,12 +326,13 @@ tests/
   test_rules.py
   test_skins.py
   test_net.py
+  test_cli.py
 ```
 
 分层的用意：`board` 只管坐标和棋盘，`moves` 只管走法，`game` 只管状态流转，`render` 只管画。换渲染方式（比如加颜色主题、改成网页）不用碰前三个。
 
 `gen()` 和 `legal()` 故意分开：perft 的标准数字是按「伪合法 + 走完自查」统计的，混在一起就没法对着标准值校验了。
 
-联机协议是纯标准库 TCP + 按行 JSON：客户端只发走子请求，服务端是唯一权威。
-房间状态流转都在 `xq/net/server.py` 的 `Room` 里，客户端只是渲染 + 发请求，
+联机协议是纯标准库 TCP + 按行 JSON：客户端只发走子请求，服务端是唯一权威。  
+房间状态流转都在 `xq/net/server.py` 的 `Room` 里，客户端只是渲染 + 发请求，  
 所以服务端可以同时开任意多个端口（每个端口一个独立 `Room`）。

@@ -4,12 +4,15 @@
 （bottom=BLACK 时棋盘旋转 180°：黑在下、红在上，横轴变成 i-a）：
 
     >>> g.df
-     9   r  n  b  a  k  a  b  n  r
+     9   c  m  x  s  k  s  x  m  c
      8   .  .  .  .  .  .  .  .  .
-     7   .  c  .  .  .  .  .  c  .
+     7   .  p  .  .  .  .  .  p  .
      ...
-     0   R  N  B  A  K  A  B  N  R
+     0   C  M  X  S  K  S  X  M  C
         a  b  c  d  e  f  g  h  i
+
+棋子字母（拼音首字母，大小写区分红黑）：
+    K/k 帅/将  S/s 仕/士  X/x 相/象  M/m 马  C/c 车  P/p 炮  B/b 兵/卒
 
 查看命令（在 >>> 提示符下直接敲）：
 
@@ -90,20 +93,55 @@ def _cn(ch, color=True):
     return paint('red' if ch.isupper() else 'black', name, color)
 
 
+def error_text(message, exc='ValueError'):
+    """pandas / Python 控制台风格的英文报错。"""
+    return ('Traceback (most recent call last):\n'
+            '  File "<stdin>", line 1, in <module>\n'
+            '%s: %s' % (exc, message))
+
+
+def _to_rc(idx, bottom=RED):
+    """棋盘 idx -> 当前视角下的 (行, 列)。"""
+    rank, file = divmod(idx, 9)
+    if bottom == BLACK:
+        return rank, 8 - file
+    return 9 - rank, file
+
+
 # ------------------------------------------------------------------ #
 # DataFrame 风格的各张表
 # ------------------------------------------------------------------ #
 
-def render_df(grid, color=True, bottom=RED):
+def render_df(grid, color=True, bottom=RED, sel_rc=None, targets_rc=None):
+    """DataFrame 风格棋盘。
+
+    sel_rc      选中格在当前视角下的 (行, 列)，反色显示
+    targets_rc  可走格集合 {(行, 列)}：空位打成绿色 *，吃子格变绿
+    """
     if bottom == BLACK:
         ranks = list(range(10))
         cols = COLS[::-1]
     else:
         ranks = list(range(9, -1, -1))
         cols = COLS
+    INV = '\033[7m' if color else ''
+    Z = '\033[0m' if color else ''
+    target_set = set(targets_rc or ())
     out = []
     for i, row in enumerate(grid):
-        out.append(' %d  ' % ranks[i] + ''.join('  ' + _cell(ch, color) for ch in row))
+        cells = []
+        for j, ch in enumerate(row):
+            is_tgt = (i, j) in target_set
+            if ch == '.':
+                txt = paint('ok', '*', color) if is_tgt else paint('dim', '.', color)
+            elif is_tgt:
+                txt = paint('ok', ch, color)
+            else:
+                txt = _cell(ch, color)
+            if sel_rc is not None and (i, j) == sel_rc:
+                txt = INV + txt + Z
+            cells.append('  ' + txt)
+        out.append(' %d  ' % ranks[i] + ''.join(cells))
     out.append('    ' + ''.join('  ' + paint('dim', c, color) for c in cols))
     return '\n'.join(out)
 
@@ -221,25 +259,39 @@ class Session:
     def __init__(self):
         self.started = False
         self.last_ply = -1
+        self.last_sel = None
 
     def reset(self):
         self.started = False
         self.last_ply = -1
+        self.last_sel = None
 
 
-def render_frame(game, last, color=True, session=None, bottom=RED):
-    """走子后自动输出：Move(...) + 整盘 DataFrame（按 bottom 的视角）。"""
-    if session is not None and session.last_ply == len(game.history):
+def render_frame(game, last, color=True, session=None, bottom=RED,
+                 sel=None, targets=None):
+    """走子后自动输出：Move(...) + 整盘 DataFrame（按 bottom 的视角）。
+
+    last 为 None（新开一局 / 悔棋之后）时只输出棋盘，不输出 Move(...)。
+    sel / targets 是当前选中的格子和可走点，会画在棋盘上；
+    只改变选中（没走子）时只重画棋盘，不重复输出 Move(...)。
+    """
+    same_ply = (session is not None and session.last_ply == len(game.history))
+    if same_ply and session.last_sel == sel:
         return None
     grid = _rows(game.board, bottom)
+    sel_rc = _to_rc(sel, bottom) if sel is not None else None
+    targets_rc = {_to_rc(i, bottom) for i in (targets or ())}
     out = []
-    if session is not None and not session.started:
+    if same_ply:
+        # 只是选中 / 取消选中：只重画棋盘
+        out.append(prompt(color) + 'g.df')
+    elif session is not None and not session.started:
         out.append(prompt(color) + 'import xq')
         out.append(prompt(color) + 'g = xq.Game()')
         out.append(prompt(color) + 'g.df')
         session.started = True
-    else:
-        mv = (iccs(last[0]) + iccs(last[1])) if last else '?'
+    elif last is not None:
+        mv = iccs(last[0]) + iccs(last[1])
         out.append(prompt(color) + "g.move('%s')" % mv)
         turn = 'r' if game.side == RED else 'b'
         check = in_check(game.board, game.side)
@@ -247,9 +299,12 @@ def render_frame(game, last, color=True, session=None, bottom=RED):
             iccs(last[0]), iccs(last[1]), turn, len(game.history),
             str(check).lower()))
         out.append(prompt(color) + 'g.df')
-    out.append(render_df(grid, color, bottom))
+    else:
+        out.append(prompt(color) + 'g.df')
+    out.append(render_df(grid, color, bottom, sel_rc, targets_rc))
     if session is not None:
         session.last_ply = len(game.history)
+        session.last_sel = sel
     return '\n'.join(out)
 
 
@@ -270,6 +325,7 @@ def help_text(color=True):
         'g.hist()             着法历史',
         'g.head(5)            最近 5 步',
         'g.shape              维度',
-        'h2e2 / 炮二平五       走子',
+        'moves / m            列出全部合法着法，敲编号走子',
+        'e2 / b2e2 / 炮二平五  走子（只敲目标格：唯一则直接走，多个列编号）',
     ]
     return '\n'.join('# ' + l for l in lines)

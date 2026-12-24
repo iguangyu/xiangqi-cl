@@ -42,19 +42,19 @@ def test_cannon():
     check((sq(1, 2), sq(1, 7)) not in moves, '炮中间无子时不能吃子')
 
     # 在 b5 塞一个黑卒当炮架 -> 可以吃 b7 的炮
-    g = Game('rnbakabnr/9/1c5c1/p1p1p1p1p/1p7/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w')
+    g = Game('cmxsksxmc/9/1p5p1/b1b1b1b1b/1b7/9/B1B1B1B1B/1P5P1/9/CMXSKSXMC w')
     moves = g.legal()
     check((sq(1, 2), sq(1, 7)) in moves, '炮隔一个子可以吃子')
 
     # 两个子挡着就不能吃
-    g = Game('rnbakabnr/9/1c5c1/p1p1p1p1p/1p7/1p7/P1P1P1P1P/1C5C1/9/RNBAKABNR w')
+    g = Game('cmxsksxmc/9/1p5p1/b1b1b1b1b/1b7/1b7/B1B1B1B1B/1P5P1/9/CMXSKSXMC w')
     moves = g.legal()
     check((sq(1, 2), sq(1, 7)) not in moves, '炮隔两个子不能吃子')
 
 
 def test_flying_general():
     # e5 红兵挡在两将之间。兵往前走仍在 e 列，不照面；横走离开 e 列才照面。
-    g = Game('4k4/9/9/9/4P4/9/9/9/9/4K4 w')
+    g = Game('4k4/9/9/9/4B4/9/9/9/9/4K4 w')
     moves = g.legal()
     check((sq(4, 5), sq(4, 6)) in moves, '兵往前走仍挡在两将之间 -> 合法')
     check((sq(4, 5), sq(3, 5)) not in moves, '横走离开 e 列导致照面 -> 非法')
@@ -63,19 +63,19 @@ def test_flying_general():
 
 def test_horse_leg():
     # b1 空时马能走；b1 有兵时马腿被塞
-    g = Game('4k4/9/9/9/4P4/9/9/9/9/1N2K4 w')
+    g = Game('4k4/9/9/9/4B4/9/9/9/9/1M2K4 w')
     check((sq(1, 0), sq(2, 2)) in g.legal(), '马腿空着时能走')
-    g2 = Game('4k4/9/9/9/4P4/9/9/9/1P7/1N2K4 w')
+    g2 = Game('4k4/9/9/9/4B4/9/9/9/1B7/1M2K4 w')
     check((sq(1, 0), sq(2, 2)) not in g2.legal(), '马腿被塞住不能走')
 
 
 def test_pawn_river():
     # 未过河的兵不能横走，过河后可以（黑将挪到 d 列，避免照面干扰）
-    g = Game('3k5/9/9/9/9/9/4P4/9/9/4K4 w')       # 兵在 e3，未过河
+    g = Game('3k5/9/9/9/9/9/4B4/9/9/4K4 w')       # 兵在 e3，未过河
     check((sq(4, 3), sq(3, 3)) not in g.legal(), '未过河的兵不能横走')
-    g2 = Game('3k5/9/9/9/9/4P4/9/9/9/4K4 w')      # 兵在 e4，仍未过河
+    g2 = Game('3k5/9/9/9/9/4B4/9/9/9/4K4 w')      # 兵在 e4，仍未过河
     check((sq(4, 4), sq(3, 4)) not in g2.legal(), '河界前一步仍不能横走')
-    g4 = Game('3k5/9/9/9/4P4/9/9/9/9/4K4 w')      # 兵在 e5，已过河
+    g4 = Game('3k5/9/9/9/4B4/9/9/9/9/4K4 w')      # 兵在 e5，已过河
     check((sq(4, 5), sq(3, 5)) in g4.legal(), '过河后可以横走')
 
 

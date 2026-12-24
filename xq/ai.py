@@ -12,7 +12,7 @@ import random
 from .board import EMPTY, RED, make, unmake, in_check
 from .moves import gen
 
-VALUE = {'K': 6000, 'R': 900, 'C': 450, 'N': 400, 'B': 200, 'A': 200, 'P': 100}
+VALUE = {'K': 6000, 'C': 900, 'P': 450, 'M': 400, 'X': 200, 'S': 200, 'B': 100}
 MATE = 100000
 
 
@@ -26,16 +26,16 @@ def evaluate(board, side):
         u = ch.upper()
         v = VALUE[u]
         f, r = i % 9, i // 9
-        if u == 'P':
+        if u == 'B':
             if ch.isupper():
                 if r >= 5:
                     v += 40 + (r - 5) * 8
             else:
                 if r <= 4:
                     v += 40 + (4 - r) * 8
-        elif u in ('N', 'C'):
+        elif u in ('M', 'P'):
             v += (4 - abs(f - 4)) * 3
-        elif u == 'R':
+        elif u == 'C':
             v += (4 - abs(f - 4)) * 2
         score += v if ch.isupper() else -v
     return score if side == RED else -score

@@ -30,6 +30,9 @@ def _parse_view(low):
     m = re.match(r"^(?:g\.)?pieces\(\s*['\"]?([rb])['\"]?\s*\)$", low)
     if m:
         return ('pieces', m.group(1))
+    m = re.match(r"^(?:g\.)?pieces\s+([rb])$", low)
+    if m:
+        return ('pieces', m.group(1))
     m = re.match(r"^(?:g\.)?info\(\)$", low)
     if m:
         return ('info',)
@@ -50,6 +53,9 @@ def _parse_view(low):
     m = re.match(r"^at\s+(\d)\s+([a-i])$", low)
     if m:
         return ('at', int(m.group(1)), m.group(2))
+    m = re.match(r"^head\s+(\d+)$", low)
+    if m:
+        return ('head', int(m.group(1)))
     if low == 'pieces':
         return ('pieces', None)
     if low == 'info':
@@ -77,6 +83,8 @@ def parse_input(line, game):
         return ('help',)
     if low in ('h', 'hint', '提示'):
         return ('hint',)
+    if low in ('moves', 'm', 'ls', '着法', '合法着法'):
+        return ('moves',)
     if low in ('f', 'fen'):
         return ('fen',)
     if low == 'reveal':
@@ -99,6 +107,8 @@ def parse_input(line, game):
     m = re.match(r'^([a-i][0-9])$', low)
     if m:
         return ('coord', parse_sq(m.group(1)))
+    if s.isdigit():
+        return ('num', int(s))
 
     try:
         return ('move', parse_cn(s, game.board, game.side))

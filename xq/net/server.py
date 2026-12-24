@@ -289,7 +289,7 @@ def _on_start(room, conn):
     with room.lock:
         seat = conn.seat
         if seat < 0:
-            _send(conn, {'t': 'error', 'msg': '你还没有入座'})
+            _send(conn, {'t': 'error', 'msg': 'not seated'})
             return
         if room.started or room.cooling:
             return
@@ -306,20 +306,20 @@ def _on_move(room, conn, a, b):
     with room.lock:
         seat = conn.seat
         if seat < 0:
-            _send(conn, {'t': 'error', 'msg': '你还没有入座'})
+            _send(conn, {'t': 'error', 'msg': 'not seated'})
             return
         g = room.game
         if not room.started or g is None:
-            _send(conn, {'t': 'error', 'msg': '对局还没开始'})
+            _send(conn, {'t': 'error', 'msg': 'game not started'})
             return
         if g.over:
-            _send(conn, {'t': 'error', 'msg': '这一局已经结束了'})
+            _send(conn, {'t': 'error', 'msg': 'game is over'})
             return
         if g.side != seat:
-            _send(conn, {'t': 'error', 'msg': '还没轮到你走棋'})
+            _send(conn, {'t': 'error', 'msg': 'not your turn'})
             return
         if not is_legal(g.board, g.side, (a, b)):
-            _send(conn, {'t': 'error', 'msg': '这步棋不合法'})
+            _send(conn, {'t': 'error', 'msg': 'illegal move: %s%s' % (iccs(a), iccs(b))})
             return
         _cancel_timer(room, 'turn_timer')
         g.push((a, b))
@@ -331,11 +331,11 @@ def _on_resign(room, conn):
     with room.lock:
         seat = conn.seat
         if seat < 0:
-            _send(conn, {'t': 'error', 'msg': '你还没有入座'})
+            _send(conn, {'t': 'error', 'msg': 'not seated'})
             return
         g = room.game
         if not room.started or g is None or g.over:
-            _send(conn, {'t': 'error', 'msg': '现在没有进行中的对局'})
+            _send(conn, {'t': 'error', 'msg': 'no game in progress'})
             return
         _cancel_timer(room, 'turn_timer')
         _cancel_timer(room, 'bot_timer')
@@ -404,7 +404,7 @@ def _handle_client(room, sock):
             try:
                 msg = conn.recv()
             except ValueError:
-                conn.send({'t': 'error', 'msg': '消息格式错误'})
+                conn.send({'t': 'error', 'msg': 'bad message'})
                 continue
             except OSError:
                 break
@@ -426,11 +426,11 @@ def _handle_client(room, sock):
                     a = parse_sq(str(msg.get('from', '')))
                     b = parse_sq(str(msg.get('to', '')))
                 except ValueError:
-                    conn.send({'t': 'error', 'msg': '坐标格式不对（例 h2e2）'})
+                    conn.send({'t': 'error', 'msg': 'bad coordinates (e.g. h2e2)'})
                     continue
                 _on_move(room, conn, a, b)
             else:
-                conn.send({'t': 'error', 'msg': '未知消息类型'})
+                conn.send({'t': 'error', 'msg': 'unknown message type'})
     except OSError:
         pass
     finally:

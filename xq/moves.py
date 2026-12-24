@@ -24,19 +24,19 @@ def gen(board, side):
         f, r = a % 9, a // 9
         u = ch.upper()
 
-        if u == 'R':
+        if u == 'C':
             _slide(board, a, f, r, red, out, cannon=False)
-        elif u == 'C':
+        elif u == 'P':
             _slide(board, a, f, r, red, out, cannon=True)
-        elif u == 'N':
+        elif u == 'M':
             _horse(board, a, f, r, red, out)
-        elif u == 'B':
+        elif u == 'X':
             _elephant(board, a, f, r, red, out)
-        elif u == 'A':
+        elif u == 'S':
             _advisor(board, a, f, r, red, out)
         elif u == 'K':
             _king(board, a, f, r, red, out)
-        elif u == 'P':
+        elif u == 'B':
             _pawn(board, a, f, r, red, out)
     return out
 

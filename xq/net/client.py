@@ -18,7 +18,8 @@ import threading
 from .. import ai, skins
 from ..board import RED, BLACK, iccs, parse_sq, to_fen
 from ..commands import parse_input, _parse_view
-from ..console import clear
+from ..console import (clear, sorted_moves, sorted_targets, format_moves,
+                       format_candidates, targets_text)
 from ..game import Game
 from ..moves import is_legal
 from ..notation import to_cn
@@ -29,6 +30,9 @@ ONLINE_HELP = """
   走子      h2e2   或   mv h2 e2   或   h2-e2
             中文记谱：炮二平五 / 马8进7 / 车一进一
             也可以先敲 h2 选中，再敲目标格
+  省事      moves  列出全部合法着法（编号 + 记谱 + 坐标），敲编号走子
+            只敲目标格（如 e2）：只有一个棋子能走到就直接走，
+            多个会列出编号让你选；选中的棋子也可敲编号走
   命令      h      提示（让电脑帮你想一步，仅轮到你时）
             f      打印 FEN
             resign 认输
@@ -113,6 +117,14 @@ class ClientSession:
             print('  ' + text)
         else:
             print('# ' + text)
+
+    def error(self, msg):
+        """报错：python 皮肤打印 pandas/Python 风格的英文 traceback。"""
+        self._pre_output()
+        if self.opts.skin == 'term':
+            print('  ValueError: ' + msg)
+        else:
+            print(skins.error_text(msg))
 
     def my_label(self):
         return '红方' if self.seat == RED else '黑方'
@@ -231,7 +243,8 @@ class ClientSession:
             return
 
         text = skins.render_frame(g, self.last, self.opts.color, self.sess,
-                                  bottom=self.bottom())
+                                  bottom=self.bottom(), sel=self.sel,
+                                  targets=targets)
         if text:
             print(text)
         if note:
@@ -352,7 +365,7 @@ class ClientSession:
         elif t == 'notice':
             self.say(m.get('msg', ''))
         elif t == 'error':
-            self.say('! ' + m.get('msg', '出错了'))
+            self.error(m.get('msg', 'error'))
             self.await_reply = False
         elif t == 'full':
             self.say(m.get('msg', '房间已满'))
@@ -454,7 +467,7 @@ class ClientSession:
             return
         if low in ('h', 'hint', '提示'):
             if not my_turn:
-                self.say('还没轮到你走棋')
+                self.error('not your turn')
                 return
             mv, _sc = ai.choose(g.board, g.side, self.opts.depth)
             if mv:
@@ -464,41 +477,93 @@ class ClientSession:
                 self.say('没棋可走了')
             return
         if not my_turn:
-            self.say('还没轮到你走棋（本地命令随时可用：? / skin / reveal / redraw / q）')
+            self.error('not your turn (local commands still work: ? / skin / reveal / redraw / q)')
             return
 
         kind = parse_input(s, g)
+        if kind[0] == 'moves':
+            self._pre_output()
+            print('\n'.join(format_moves(g)))
+            return
         if kind[0] == 'coord':
             idx = kind[1]
             sel = self.sel
             if sel is not None and idx != sel:
-                if is_legal(g.board, g.side, (sel, idx)):
-                    self.send_move(sel, idx)
-                else:
-                    self.say('这步棋不合法')
-                return
+                ch = g.at(idx)
+                own_t = (ch != '.' and ch.isupper() == (g.side == RED))
+                if not own_t:
+                    if is_legal(g.board, g.side, (sel, idx)):
+                        self.send_move(sel, idx)
+                    else:
+                        self.error('illegal move: %s%s' % (iccs(sel), iccs(idx)))
+                    return
+                # 点到己方另一个棋子：改选它
             ch = g.at(idx)
-            if ch == '.' or ch.isupper() != (g.side == RED):
+            own = (ch != '.' and ch.isupper() == (g.side == RED))
+            if own:
+                if idx == sel:
+                    self.sel = None
+                    self.render_game()
+                    self.set_sel_status(None)
+                else:
+                    self.sel = idx
+                    self.render_game()
+                    self.set_sel_status(idx)
+                return
+            # 只敲目标格：看有几个合法着法能走到这里
+            moves = sorted_moves(g)
+            nums = [i for i, mv in enumerate(moves, 1) if mv[1] == idx]
+            if len(nums) == 1:
+                mv = moves[nums[0] - 1]
+                self.send_move(mv[0], mv[1])
+                return
+            if len(nums) > 1:
                 self.sel = None
-                self.say('这里没有你的棋子')
-            elif idx == sel:
-                self.sel = None
-            else:
-                self.sel = idx
                 self.render_game()
-                self.say('选中 %s，可走 %d 处，再敲目标格' % (
-                    iccs(idx), len(g.moves_from(idx))))
+                self._pre_output()
+                print('multiple moves can reach %s:' % iccs(idx))
+                print('\n'.join(format_candidates(g, moves, nums)))
+                return
+            self.sel = None
+            self.render_game()
+            self.error('no legal move to %s' % iccs(idx))
+            return
+        if kind[0] == 'num':
+            n = kind[1]
+            if self.sel is not None:
+                tg = sorted_targets(g, self.sel)
+                if 1 <= n <= len(tg):
+                    self.send_move(self.sel, tg[n - 1])
+                else:
+                    self.error('invalid move number: %d' % n)
+                return
+            moves = sorted_moves(g)
+            if 1 <= n <= len(moves):
+                mv = moves[n - 1]
+                self.send_move(mv[0], mv[1])
+            else:
+                self.error('invalid move number: %d' % n)
             return
         if kind[0] == 'move':
             mv = kind[1]
             if is_legal(g.board, g.side, mv):
                 self.send_move(mv[0], mv[1])
             else:
-                self.say('这步棋不合法')
+                self.error('illegal move: %s%s' % (iccs(mv[0]), iccs(mv[1])))
             return
         if kind[0] == 'err':
-            self.say(kind[1])
+            self.error(kind[1])
             return
+
+    def set_sel_status(self, idx):
+        """选中/取消选中后的提示（含编号目标）。"""
+        if idx is None:
+            self.say('selection cleared')
+            return
+        g = self.game
+        n = len(sorted_targets(g, idx))
+        self.say('selected %s, %d legal moves: %s' % (
+            iccs(idx), n, targets_text(g, idx)))
 
     # ---------------- 主循环 ----------------
 

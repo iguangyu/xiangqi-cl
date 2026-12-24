@@ -14,14 +14,14 @@ from .board import EMPTY, CN_NAME, RED, file_of, rank_of
 from .moves import gen
 
 NAME2TYPE = {
-    '帅': 'K', '将': 'K', '仕': 'A', '士': 'A', '相': 'B', '象': 'B',
-    '马': 'N', '馬': 'N', '车': 'R', '車': 'R', '炮': 'C', '砲': 'C',
-    '兵': 'P', '卒': 'P',
+    '帅': 'K', '将': 'K', '仕': 'S', '士': 'S', '相': 'X', '象': 'X',
+    '马': 'M', '馬': 'M', '车': 'C', '車': 'C', '炮': 'P', '砲': 'P',
+    '兵': 'B', '卒': 'B',
 }
 CN_DIGIT = {'一': 1, '二': 2, '三': 3, '四': 4, '五': 5,
             '六': 6, '七': 7, '八': 8, '九': 9}
 CN_CHARS = '一二三四五六七八九'
-STRAIGHT = 'RCKP'          # 进/退 报步数的兵种
+STRAIGHT = 'CPKB'          # 车/炮/帅/兵：进/退 报步数的兵种
 
 
 def file_num(idx, side):
@@ -42,20 +42,20 @@ def _read_num(s):
         return CN_DIGIT[s]
     if s.isdigit() and 1 <= int(s) <= 9:
         return int(s)
-    raise ValueError('列号/步数只认 1-9 或 一-九，收到「%s」' % s)
+    raise ValueError('invalid number %r in notation' % s)
 
 
 def parse(text, board, side):
     """把「炮二平五」解析成 (from, to)。解析不出唯一着法就抛错。"""
     t = re.sub(r'\s+', '', text)
     if len(t) != 4:
-        raise ValueError('记谱要是四个字，比如 炮二平五')
+        raise ValueError('invalid notation %r: expected 4 characters' % text)
 
     name_cn, start_cn, act, val_cn = t[0], t[1], t[2], t[3]
     if name_cn not in NAME2TYPE:
-        raise ValueError('不认识的棋子「%s」' % name_cn)
+        raise ValueError('invalid notation %r: unknown piece %r' % (text, name_cn))
     if act not in ('进', '退', '平'):
-        raise ValueError('第三个字只能是 进/退/平，收到「%s」' % act)
+        raise ValueError('invalid notation %r: unknown action %r' % (text, act))
 
     ptype = NAME2TYPE[name_cn]
     start_num = _read_num(start_cn)
@@ -71,9 +71,10 @@ def parse(text, board, side):
             cands.append(i)
 
     if not cands:
-        raise ValueError('棋盘上没有在这个位置的%s' % name_cn)
+        raise ValueError('illegal move: no matching piece for notation %r' % text)
     if len(cands) > 1:
-        raise ValueError('这一列有两个%s，请改用 ICCS 写法（比如 h2e2）' % name_cn)
+        raise ValueError('ambiguous notation %r: two pieces on the same file, '
+                         'use ICCS like h2e2' % text)
 
     a = cands[0]
     af, ar = file_of(a), rank_of(a)
@@ -100,9 +101,10 @@ def parse(text, board, side):
                     hits.append(mv)
 
     if not hits:
-        raise ValueError('「%s」走不出来（可能被挡着，或者根本没这个着法）' % t)
+        raise ValueError('illegal move: notation %r matches no legal move' % t)
     if len(hits) > 1:
-        raise ValueError('「%s」能对上好几步，请改用 ICCS 写法' % t)
+        raise ValueError('ambiguous notation %r: matches several moves, '
+                         'use ICCS like h2e2' % t)
     return hits[0]
 
 

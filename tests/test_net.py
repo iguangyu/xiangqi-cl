@@ -105,7 +105,7 @@ def main():
         # ---- 走子 / 校验 ----
         b.send({'t': 'move', 'from': 'b7', 'to': 'e7'})
         err = b.expect('error')
-        check('还没轮到' in err['msg'], '黑方抢走 -> 报错')
+        check('not your turn' in err['msg'], '黑方抢走 -> 报错')
 
         a.send({'t': 'move', 'from': 'h2', 'to': 'e2'})
         st = a.expect('state')
@@ -116,11 +116,11 @@ def main():
 
         a.send({'t': 'move', 'from': 'e2', 'to': 'e6'})
         err = a.expect('error')
-        check('还没轮到' in err['msg'], '红方连走 -> 报错')
+        check('not your turn' in err['msg'], '红方连走 -> 报错')
 
         b.send({'t': 'move', 'from': 'a9', 'to': 'a5'})
         err = b.expect('error')
-        check('不合法' in err['msg'], '非法着法 -> 报错')
+        check('illegal move' in err['msg'], '非法着法 -> 报错')
 
         b.send({'t': 'move', 'from': 'b7', 'to': 'e7'})
         st = a.expect('state')
@@ -130,7 +130,7 @@ def main():
 
         a.send({'t': 'move', 'from': 'zz', 'to': 'e2'})
         err = a.expect('error')
-        check('坐标' in err['msg'], '坏坐标 -> 报错')
+        check('bad coordinates' in err['msg'], '坏坐标 -> 报错')
 
         # ---- 房间已满 ----
         c = Peer(port)
@@ -201,10 +201,10 @@ def main():
         e.expect('hello')
         e.sock.sendall(b'not json\n')
         err = e.expect('error')
-        check('格式' in err['msg'], '坏 JSON -> error')
+        check('bad message' in err['msg'], '坏 JSON -> error')
         e.send({'t': 'move', 'from': 'h2', 'to': 'e2'})
         err = e.expect('error')
-        check('入座' in err['msg'], '没入座就走子 -> error')
+        check('not seated' in err['msg'], '没入座就走子 -> error')
         e.close()
         e = None
     finally:

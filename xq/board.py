@@ -10,10 +10,12 @@
     a0 是红方左下角，也是 ICCS 记谱的起点。
     屏幕渲染时 rank 9 在最上面 —— 方向只在这一处反转。
 
-棋子字符沿用象棋 FEN 的标准字母（大小写区分红黑）：
+棋子字母用拼音首字母（大小写区分红黑）：
 
-    红  K 帅  A 仕  B 相  N 马  R 车  C 炮  P 兵
-    黑  k 将  a 士  b 象  n 马  r 车  c 炮  p 卒
+    红  K 帅  S 仕  X 相  M 马  C 车  P 炮  B 兵
+    黑  k 将  s 士  x 象  m 马  c 车  p 炮  b 卒
+
+（帅/将取 K 是为了不和仕/士的 S 冲突。）
 """
 
 EMPTY = '.'
@@ -27,12 +29,12 @@ HORSE_STEPS = ((1, 2), (2, 1), (2, -1), (1, -2),
 ELEPHANT_STEPS = ((2, 2), (2, -2), (-2, 2), (-2, -2))
 ADVISOR_STEPS = ((1, 1), (1, -1), (-1, 1), (-1, -1))
 
-START_FEN = 'rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w'
+START_FEN = 'cmxsksxmc/9/1p5p1/b1b1b1b1b/9/9/B1B1B1B1B/1P5P1/9/CMXSKSXMC w'
 
 # 棋子中文名，渲染和记谱共用
 CN_NAME = {
-    'K': '帅', 'A': '仕', 'B': '相', 'N': '马', 'R': '车', 'C': '炮', 'P': '兵',
-    'k': '将', 'a': '士', 'b': '象', 'n': '马', 'r': '车', 'c': '炮', 'p': '卒',
+    'K': '帅', 'S': '仕', 'X': '相', 'M': '马', 'C': '车', 'P': '炮', 'B': '兵',
+    'k': '将', 's': '士', 'x': '象', 'm': '马', 'c': '车', 'p': '炮', 'b': '卒',
 }
 
 
@@ -79,11 +81,11 @@ def parse_sq(s):
     """'a0' -> idx。大小写不敏感。"""
     s = s.strip().lower()
     if len(s) != 2:
-        raise ValueError('坐标要写成 a0..i9 两个字符')
+        raise ValueError('invalid square %r: expected two characters like a0..i9' % s)
     f = ord(s[0]) - ord('a')
     r = ord(s[1]) - ord('0')
     if not on_board(f, r):
-        raise ValueError('坐标越界：' + s)
+        raise ValueError('invalid square %r: out of range (a0..i9)' % s)
     return sq(f, r)
 
 
@@ -91,7 +93,7 @@ def parse_move(s):
     """'h2e2' / 'h2-e2' / 'h2 e2' -> (from, to)。"""
     t = s.replace('-', '').replace(' ', '').lower()
     if len(t) != 4:
-        raise ValueError('着法要写成 h2e2 这样的四字符')
+        raise ValueError('invalid move %r: expected four characters like h2e2' % s)
     return parse_sq(t[:2]), parse_sq(t[2:])
 
 
@@ -186,12 +188,12 @@ def in_check(board, side):
                     first = ch
                     if ch.isupper() == enemy_is_red:
                         u = ch.upper()
-                        if u == 'R':
+                        if u == 'C':
                             return True
                         if u == 'K' and df == 0:
                             return True
                 else:
-                    if ch.isupper() == enemy_is_red and ch.upper() == 'C':
+                    if ch.isupper() == enemy_is_red and ch.upper() == 'P':
                         return True
                     break
             f += df
@@ -203,7 +205,7 @@ def in_check(board, side):
         if not on_board(nf, nr):
             continue
         ch = board[nr * 9 + nf]
-        if ch == EMPTY or ch.upper() != 'N' or ch.isupper() != enemy_is_red:
+        if ch == EMPTY or ch.upper() != 'M' or ch.isupper() != enemy_is_red:
             continue
         if abs(df) == 2:
             lf, lr = nf - df // 2, nr
@@ -214,20 +216,20 @@ def in_check(board, side):
 
     # 兵 / 卒
     if enemy_is_red:
-        if kr - 1 >= 0 and board[(kr - 1) * 9 + kf] == 'P':
+        if kr - 1 >= 0 and board[(kr - 1) * 9 + kf] == 'B':
             return True
         if kr >= 5:
-            if kf - 1 >= 0 and board[kr * 9 + kf - 1] == 'P':
+            if kf - 1 >= 0 and board[kr * 9 + kf - 1] == 'B':
                 return True
-            if kf + 1 < 9 and board[kr * 9 + kf + 1] == 'P':
+            if kf + 1 < 9 and board[kr * 9 + kf + 1] == 'B':
                 return True
     else:
-        if kr + 1 <= 9 and board[(kr + 1) * 9 + kf] == 'p':
+        if kr + 1 <= 9 and board[(kr + 1) * 9 + kf] == 'b':
             return True
         if kr <= 4:
-            if kf - 1 >= 0 and board[kr * 9 + kf - 1] == 'p':
+            if kf - 1 >= 0 and board[kr * 9 + kf - 1] == 'b':
                 return True
-            if kf + 1 < 9 and board[kr * 9 + kf + 1] == 'p':
+            if kf + 1 < 9 and board[kr * 9 + kf + 1] == 'b':
                 return True
 
     return False

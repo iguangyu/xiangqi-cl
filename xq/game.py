@@ -7,8 +7,8 @@
 长将判负没做，见 README 的 TODO。
 """
 
-from .board import (RED, BLACK, from_fen, start_board, to_fen,
-                    make, unmake, in_check)
+from .board import (RED, BLACK, EMPTY, from_fen, start_board, to_fen,
+                    make, unmake, in_check, iccs)
 from .moves import legal as legal_moves, is_legal
 from .notation import to_cn
 
@@ -41,9 +41,14 @@ class Game:
 
     def push(self, mv):
         if self.over:
-            raise ValueError('这一局已经结束了')
+            raise ValueError('game is over')
+        a, b = mv
+        if self.board[a] == EMPTY:
+            raise ValueError('no piece at %s' % iccs(a))
+        if self.board[a].isupper() != (self.side == RED):
+            raise ValueError('not your piece at %s' % iccs(a))
         if not is_legal(self.board, self.side, mv):
-            raise ValueError('这步棋不合法')
+            raise ValueError('illegal move: %s%s' % (iccs(a), iccs(b)))
 
         cn = to_cn(self.board, mv, self.side)
         mover = self.side
